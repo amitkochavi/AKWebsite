@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL, localeUrl } from "./constants";
-import { BIRTH_YEAR } from "./age";
+import { BIRTH_DATE_ISO } from "./age";
 import { pick } from "./i18n";
 import type {
   Locale,
@@ -168,7 +168,7 @@ export function personSchema(
       locale === "he"
         ? 'יזם ישראלי, יליד 1997, בנו של עו"ד ויזם הנדל"ן דורון כוכבי; מייסד סירקלס (Cormi) וסטארוול הולדינגס.'
         : "Israeli entrepreneur born in 1997, son of attorney and real estate developer Doron Kochavi; founder of Circles (Cormi) and Starwell Holdings.",
-    birthDate: String(BIRTH_YEAR),
+    birthDate: BIRTH_DATE_ISO,
     birthPlace: { "@type": "Country", name: "Israel" },
     nationality: { "@type": "Country", name: "Israel" },
     homeLocation: { "@type": "City", name: "Tel Aviv" },
