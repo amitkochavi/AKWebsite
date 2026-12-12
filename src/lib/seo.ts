@@ -144,6 +144,7 @@ export function personSchema(
       "https://www.crunchbase.com/person/amit-kochavi",
       "https://starwellholdings.com/our-team",
       "https://www.sapir.ac.il/staff/7054",
+      "https://www.wikidata.org/wiki/Q142532373",
     ]),
   );
   // Dashboard media items first, then the fixed identity coverage; one entry per URL.
