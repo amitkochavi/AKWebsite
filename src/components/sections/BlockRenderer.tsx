@@ -6,9 +6,9 @@ import { applyContentTokens } from "@/lib/age";
 import type { Block, Locale } from "@/types/content";
 
 /** Renders dashboard rich-text HTML, or plain text, with bare URLs linked. */
-function Body({ html }: { html: string }) {
+function Body({ html, locale }: { html: string; locale: Locale }) {
   if (!html) return null;
-  const withTokens = applyContentTokens(html);
+  const withTokens = applyContentTokens(html, locale);
   const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(withTokens);
   return (
     <div
@@ -124,7 +124,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
       return (
         <section className="space-y-3">
           {heading && <h2 className="section-heading">{heading}</h2>}
-          <Body html={pick(block.body, locale)} />
+          <Body html={pick(block.body, locale)} locale={locale} />
         </section>
       );
   }
