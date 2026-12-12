@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL, localeUrl } from "./constants";
+import { BIRTH_YEAR } from "./age";
 import { pick } from "./i18n";
 import type {
   Locale,
@@ -89,6 +90,40 @@ export function pageSeo(page: Page, settings: SiteSettings, locale: Locale) {
 
 /* ── JSON-LD builders ─────────────────────────────────────────────────── */
 
+/**
+ * Independent coverage that identifies this specific Amit Kochavi (born 1997,
+ * son of Doron Kochavi). Always included in subjectOf, on top of the media
+ * items from the dashboard, so search engines can tell him apart from other
+ * people with the same name.
+ */
+const IDENTITY_PRESS: { url: string; name: string; publisher: string }[] = [
+  {
+    url: "https://forbes.co.il/rankings/2017under30/",
+    name: "Forbes Israel 30 Under 30, 2017",
+    publisher: "Forbes Israel",
+  },
+  {
+    url: "https://www.themarker.com/magazine/2025-01-01/ty-article-magazine/.premium/00000194-12c9-da93-a9dc-9ee9e4080000",
+    name: "TheMarker 40 Under 40, 2025",
+    publisher: "TheMarker",
+  },
+  {
+    url: "https://www.israelhayom.co.il/article/297151",
+    name: "CEO at 17",
+    publisher: "Israel Hayom",
+  },
+  {
+    url: "https://archive.israel21c.org/?p=106431",
+    name: "At only 22, Amit Kochavi is founder and CEO of Circles",
+    publisher: "ISRAEL21c",
+  },
+  {
+    url: "https://finance.walla.co.il/item/3753758",
+    name: 'עמית כוכבי מונה למנכ"ל Doss Israel',
+    publisher: "Walla",
+  },
+];
+
 export function personSchema(
   settings: SiteSettings,
   locale: Locale,
@@ -111,12 +146,36 @@ export function personSchema(
       "https://www.sapir.ac.il/staff/7054",
     ]),
   );
+  // Dashboard media items first, then the fixed identity coverage; one entry per URL.
+  const seen = new Set<string>();
+  const coverage = [
+    ...press.map((a) => ({ ...a, publisher: undefined as string | undefined })),
+    ...IDENTITY_PRESS,
+  ].filter((a) => (seen.has(a.url) ? false : (seen.add(a.url), true)));
+
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     "@id": `${SITE_URL}/#person`,
     name: p.name,
     alternateName: p.alternateName,
+    givenName: "Amit",
+    additionalName: "Lev",
+    familyName: "Kochavi",
+    // Separates him from other people named Amit Kochavi.
+    disambiguatingDescription:
+      locale === "he"
+        ? 'יזם ישראלי, יליד 1997, בנו של עו"ד ויזם הנדל"ן דורון כוכבי; מייסד סירקלס (Cormi) וסטארוול הולדינגס.'
+        : "Israeli entrepreneur born in 1997, son of attorney and real estate developer Doron Kochavi; founder of Circles (Cormi) and Starwell Holdings.",
+    birthDate: String(BIRTH_YEAR),
+    birthPlace: { "@type": "Country", name: "Israel" },
+    nationality: { "@type": "Country", name: "Israel" },
+    homeLocation: { "@type": "City", name: "Tel Aviv" },
+    parent: {
+      "@type": "Person",
+      name: "Doron Kochavi",
+      sameAs: "https://en.wikipedia.org/wiki/Doron_Kochavi",
+    },
     url: SITE_URL,
     mainEntityOfPage: SITE_URL,
     jobTitle,
@@ -130,8 +189,10 @@ export function personSchema(
     knowsAbout: p.knowsAbout,
     knowsLanguage: ["en", "he"],
     worksFor: {
+      "@type": "Organization",
       "@id": "https://starwellholdings.com/#organization",
       name: "Starwell Holdings Ltd.",
+      url: "https://starwellholdings.com/",
     },
     memberOf: [
       {
@@ -142,6 +203,12 @@ export function personSchema(
         "@type": "Organization",
         name: "Kol HaAm Council (Voice of the People), Office of the President of Israel",
       },
+      {
+        "@type": "Organization",
+        name: "Aurion, Tel Aviv University Board of Governors next generation",
+      },
+      { "@type": "Organization", name: "Buchman-Heyman Foundation" },
+      { "@type": "Organization", name: "Herbert and Sharon Glaser Foundation" },
     ],
     award: [
       "Forbes Israel 30 Under 30 (2017)",
@@ -149,15 +216,14 @@ export function personSchema(
     ],
     // Authoritative third-party coverage helps Google associate these pages
     // with the person entity.
-    ...(press.length
-      ? {
-          subjectOf: press.map((a) => ({
-            "@type": "NewsArticle",
-            headline: a.name,
-            url: a.url,
-          })),
-        }
-      : {}),
+    subjectOf: coverage.map((a) => ({
+      "@type": "NewsArticle",
+      headline: a.name,
+      url: a.url,
+      ...(a.publisher
+        ? { publisher: { "@type": "Organization", name: a.publisher } }
+        : {}),
+    })),
   };
 }
 
