@@ -19,7 +19,7 @@ export function Footer({ siteName }: { siteName: string }) {
           LinkedIn
         </a>
       </div>
-      <p className="mt-4">© {siteName} 2026</p>
+      <p className="mt-4">© {siteName} {new Date().getFullYear()}</p>
     </footer>
   );
 }
